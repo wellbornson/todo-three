@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI-Powered Todo Chatbot</title>
+    <style>
+        :root {
+            --primary-color: #4f46e5;
+            --secondary-color: #f9fafb;
+            --accent-color: #ec4899;
+            --text-primary: #1f2937;
+            --text-secondary: #6b7280;
+            --border-radius: 8px;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f0f9ff, #e0f2fe);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 800px;
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            height: 90vh;
+        }
+
+        .header {
+            background: var(--primary-color);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 1.8rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .header h1 span {
+            font-weight: 300;
+            font-size: 1.2rem;
+        }
+
+        .auth-section {
+            padding: 20px;
+            background: #f3f4f6;
+            display: none;
+        }
+
+        .auth-form {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .auth-form input {
+            padding: 10px;
+            border: 1px solid #d1d5db;
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+        }
+
+        .auth-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .auth-buttons button {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: var(--border-radius);
+            background: var(--primary-color);
+            color: white;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .auth-buttons button:hover {
+            background: #4338ca;
+        }
+
+        .chat-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+            overflow: hidden;
+        }
+
+        .messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            background-color: var(--secondary-color);
+            border-radius: var(--border-radius);
+            margin-bottom: 15px;
+        }
+
+        .message {
+            max-width: 80%;
+            padding: 12px 16px;
+            border-radius: 18px;
+            line-height: 1.5;
+            position: relative;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .user-message {
+            align-self: flex-end;
+            background-color: var(--primary-color);
+            color: white;
+            border-bottom-right-radius: 4px;
+        }
+
+        .ai-message {
+            align-self: flex-start;
+            background-color: #eef2ff;
+            color: var(--text-primary);
+            border-bottom-left-radius: 4px;
+        }
+
+        .input-area {
+            display: flex;
+            gap: 10px;
+        }
+
+        .input-area input {
+            flex: 1;
+            padding: 12px 16px;
+            border: 1px solid #d1d5db;
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+        }
+
+        .input-area button {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: var(--border-radius);
+            padding: 12px 20px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background 0.2s;
+        }
+
+        .input-area button:hover {
+            background: #4338ca;
+        }
+
+        .input-area button:disabled {
+            background: #9ca3af;
+            cursor: not-allowed;
+        }
+
+        .typing-indicator {
+            align-self: flex-start;
+            background-color: #eef2ff;
+            color: var(--text-secondary);
+            padding: 12px 16px;
+            border-radius: 18px;
+            font-style: italic;
+            display: none;
+        }
+
+        .task-preview {
+            background: #dbeafe;
+            border-left: 3px solid var(--primary-color);
+            padding: 8px 12px;
+            margin-top: 5px;
+            border-radius: 0 4px 4px 0;
+            font-size: 0.9rem;
+        }
+
+        .welcome-message {
+            text-align: center;
+            padding: 20px;
+            color: var(--text-secondary);
+            font-style: italic;
+        }
+
+        .user-info {
+            text-align: center;
+            padding: 10px;
+            background: #e0e7ff;
+            color: #3730a3;
+            font-weight: bold;
+            display: none;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                height: 95vh;
+                margin: 10px;
+            }
+
+            .message {
+                max-width: 90%;
+            }
+
+            .header h1 {
+                font-size: 1.4rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🤖 AI Todo Assistant <span>&nbsp;&nbsp;Manage tasks with natural language</span></h1>
+        </div>
+
+        <div class="user-info" id="userInfo">
+            Signed in as: <span id="userEmailDisplay"></span>
+            <button id="signoutButton" style="margin-left: 10px; background: #ef4444; padding: 5px 10px; border-radius: 4px;">Sign Out</button>
+        </div>
+
+        <div class="auth-section" id="authSection">
+            <h3>Create Account or Sign In</h3>
+            <form class="auth-form" id="authForm">
+                <input type="email" id="emailInput" placeholder="Email" required>
+                <input type="password" id="passwordInput" placeholder="Password" required>
+                <div class="auth-buttons">
+                    <button type="button" id="signupButton">Sign Up</button>
+                    <button type="button" id="signinButton">Sign In</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="chat-container">
+            <div class="messages" id="messages">
+                <div class="welcome-message">
+                    Hi there! 👋 I'm your AI Todo Assistant. Tell me what you need to do and I'll manage your tasks.<br><br>
+                    Try: "Add buy groceries to my list" or "Show me my tasks"
+                </div>
+            </div>
+            <div class="typing-indicator" id="typingIndicator">
+                AI Assistant is typing...
+            </div>
+
+            <div class="input-area">
+                <input type="text" id="messageInput" placeholder="Type your todo command..." autocomplete="off" disabled>
+                <button id="sendButton" disabled>Send</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // DOM elements
+        const messagesDiv = document.getElementById('messages');
+        const messageInput = document.getElementById('messageInput');
+        const sendButton = document.getElementById('sendButton');
+        const typingIndicator = document.getElementById('typingIndicator');
+
+        // User state - using guest user by default
+        let currentUser = { id: 'guest-' + Date.now(), email: 'guest@example.com' }; // Default guest user
+        let currentConversationId = null;
+
+        // Base API URL
+        const API_BASE_URL = 'http://127.0.0.1:8000/api';
+
+        // Function to add a message to the chat
+        function addMessage(role, content) {
+            const messageDiv = document.createElement('div');
+            messageDiv.classList.add('message');
+            messageDiv.classList.add(role + '-message');
+
+            // Process content for task previews
+            let processedContent = content;
+            if (role === 'ai-message') {
+                // Look for task-related responses to add previews
+                if (content.includes('Task') && (content.includes('created') || content.includes('added'))) {
+                    const taskMatch = content.match(/Task '([^']+)' (created|added)/i);
+                    if (taskMatch) {
+                        processedContent = content;
+                        const taskPreview = document.createElement('div');
+                        taskPreview.classList.add('task-preview');
+                        taskPreview.textContent = `📝 ${taskMatch[1]} - ${taskMatch[2]} to your list`;
+                        messageDiv.appendChild(document.createTextNode(processedContent));
+                        messageDiv.appendChild(taskPreview);
+                    } else {
+                        messageDiv.textContent = processedContent;
+                    }
+                } else {
+                    messageDiv.textContent = processedContent;
+                }
+            } else {
+                messageDiv.textContent = processedContent;
+            }
+
+            messagesDiv.appendChild(messageDiv);
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        }
+
+        // Function to show typing indicator
+        function showTyping() {
+            typingIndicator.style.display = 'block';
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        }
+
+        // Function to hide typing indicator
+        function hideTyping() {
+            typingIndicator.style.display = 'none';
+        }
+
+        // Initialize the app with guest user
+        function initializeApp() {
+            // Hide auth section and enable chat for guest
+            document.getElementById('authSection').style.display = 'none';
+            document.getElementById('userInfo').style.display = 'block';
+            document.getElementById('userEmailDisplay').textContent = 'Guest User';
+
+            messageInput.disabled = false;
+            sendButton.disabled = false;
+            messageInput.focus();
+
+            // Add welcome message
+            addMessage('ai-message', 'Hello! You are now chatting as a guest. You can add and manage tasks right away!');
+        }
+
+        // Function to send message to backend
+        async function sendMessage() {
+            const message = messageInput.value.trim();
+            if (!message) return;
+
+            // Disable input while processing
+            messageInput.disabled = true;
+            sendButton.disabled = true;
+
+            // Add user message to UI
+            addMessage('user-message', message);
+            messageInput.value = '';
+
+            // Show typing indicator
+            showTyping();
+
+            try {
+                // Send message to backend using the current user ID
+                const response = await fetch(`${API_BASE_URL}/${currentUser.id}/chat`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        message: message,
+                        conversation_id: currentConversationId
+                    })
+                });
+
+                if (!response.ok) {
+                    // Handle different error statuses
+                    if (response.status === 500) {
+                        throw new Error('Server error: The backend encountered an internal error');
+                    } else if (response.status === 404) {
+                        throw new Error('Server error: Endpoint not found');
+                    } else if (response.status === 400) {
+                        throw new Error('Server error: Bad request');
+                    } else {
+                        throw new Error(`HTTP error! Status: ${response.status}`);
+                    }
+                }
+
+                const data = await response.json();
+
+                if (data.success) {
+                    // Update conversation ID if new conversation was created
+                    if (data.data.conversation_id && !currentConversationId) {
+                        currentConversationId = data.data.conversation_id;
+                    }
+
+                    // Add AI response to UI
+                    addMessage('ai-message', data.data.response);
+                } else {
+                    addMessage('ai-message', `Sorry, I encountered an error: ${data.message}`);
+                }
+            } catch (error) {
+                console.error("Full Error:", error);
+                console.error("Error message:", error.message);
+                console.error("Error stack:", error.stack);
+
+                // More specific error messages
+                if (error.message.includes('Failed to fetch')) {
+                    addMessage('ai-message', 'Sorry, I cannot connect to the server. Please make sure the backend is running on http://127.0.0.1:8000');
+                } else if (error.message.includes('Server error')) {
+                    addMessage('ai-message', `Sorry, the server encountered an error: ${error.message}`);
+                } else {
+                    addMessage('ai-message', `Sorry, I encountered an error: ${error.message || 'undefined'}`);
+                }
+            } finally {
+                // Hide typing indicator and re-enable input
+                hideTyping();
+                messageInput.disabled = false;
+                sendButton.disabled = false;
+                messageInput.focus();
+            }
+        }
+
+        // Event listeners
+        sendButton.addEventListener('click', sendMessage);
+
+        messageInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+
+        // Initialize the app when the page loads
+        window.onload = function() {
+            initializeApp();
+        };
+    </script>
+</body>
+</html>

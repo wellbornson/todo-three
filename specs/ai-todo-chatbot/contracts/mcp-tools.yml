@@ -1,0 +1,355 @@
+# MCP Tools Contracts: AI-Powered Todo Chatbot
+
+## Overview
+This document defines the contracts for the MCP (Model Context Protocol) tools used by the AI agent in the AI-Powered Todo Chatbot.
+
+## Tool: add_task
+**Description**: Creates a new task in the database
+
+**Parameters**:
+```json
+{
+  "user_id": {
+    "type": "string",
+    "description": "Identifier of the user creating the task",
+    "required": true
+  },
+  "title": {
+    "type": "string",
+    "description": "Title of the task",
+    "required": true,
+    "min_length": 1,
+    "max_length": 255
+  },
+  "description": {
+    "type": "string",
+    "description": "Detailed description of the task",
+    "required": false,
+    "max_length": 1000
+  }
+}
+```
+
+**Returns**:
+```json
+{
+  "success": {
+    "type": "boolean",
+    "description": "Whether the operation was successful"
+  },
+  "task_id": {
+    "type": "string",
+    "description": "UUID of the created task"
+  },
+  "message": {
+    "type": "string",
+    "description": "Human-readable message about the operation"
+  }
+}
+```
+
+**Example Request**:
+```json
+{
+  "user_id": "user123",
+  "title": "Buy groceries",
+  "description": "Milk, eggs, bread"
+}
+```
+
+**Example Response**:
+```json
+{
+  "success": true,
+  "task_id": "task456",
+  "message": "Task 'Buy groceries' created successfully"
+}
+```
+
+**Error Cases**:
+- Invalid user_id
+- Missing required parameters
+- Database constraint violations
+
+## Tool: list_tasks
+**Description**: Queries and returns tasks from the database with optional filters
+
+**Parameters**:
+```json
+{
+  "user_id": {
+    "type": "string",
+    "description": "Identifier of the user whose tasks to list",
+    "required": true
+  },
+  "status": {
+    "type": "string",
+    "description": "Filter by task status",
+    "required": false,
+    "enum": ["all", "completed", "pending"],
+    "default": "pending"
+  },
+  "limit": {
+    "type": "integer",
+    "description": "Maximum number of tasks to return",
+    "required": false,
+    "default": 10,
+    "min_value": 1,
+    "max_value": 100
+  }
+}
+```
+
+**Returns**:
+```json
+{
+  "success": {
+    "type": "boolean",
+    "description": "Whether the operation was successful"
+  },
+  "tasks": {
+    "type": "array",
+    "items": {
+      "type": "object",
+      "properties": {
+        "id": {"type": "string", "description": "UUID of the task"},
+        "title": {"type": "string", "description": "Title of the task"},
+        "description": {"type": "string", "description": "Description of the task"},
+        "completed": {"type": "boolean", "description": "Whether the task is completed"},
+        "created_at": {"type": "string", "format": "date-time", "description": "Creation timestamp"},
+        "updated_at": {"type": "string", "format": "date-time", "description": "Last update timestamp"}
+      }
+    }
+  },
+  "total_count": {
+    "type": "integer",
+    "description": "Total number of tasks matching the filter"
+  }
+}
+```
+
+**Example Request**:
+```json
+{
+  "user_id": "user123",
+  "status": "pending",
+  "limit": 5
+}
+```
+
+**Example Response**:
+```json
+{
+  "success": true,
+  "tasks": [
+    {
+      "id": "task456",
+      "title": "Buy groceries",
+      "description": "Milk, eggs, bread",
+      "completed": false,
+      "created_at": "2024-01-01T10:00:00Z",
+      "updated_at": "2024-01-01T10:00:00Z"
+    }
+  ],
+  "total_count": 1
+}
+```
+
+**Error Cases**:
+- Invalid user_id
+- Database query failures
+
+## Tool: complete_task
+**Description**: Updates a task's status to completed
+
+**Parameters**:
+```json
+{
+  "user_id": {
+    "type": "string",
+    "description": "Identifier of the user whose task to complete",
+    "required": true
+  },
+  "task_id": {
+    "type": "string",
+    "description": "Identifier of the task to complete",
+    "required": true
+  }
+}
+```
+
+**Returns**:
+```json
+{
+  "success": {
+    "type": "boolean",
+    "description": "Whether the operation was successful"
+  },
+  "message": {
+    "type": "string",
+    "description": "Human-readable message about the operation"
+  }
+}
+```
+
+**Example Request**:
+```json
+{
+  "user_id": "user123",
+  "task_id": "task456"
+}
+```
+
+**Example Response**:
+```json
+{
+  "success": true,
+  "message": "Task 'Buy groceries' marked as completed"
+}
+```
+
+**Error Cases**:
+- Invalid user_id
+- Invalid task_id
+- Task not found
+- Task already completed
+
+## Tool: delete_task
+**Description**: Removes a task from the database
+
+**Parameters**:
+```json
+{
+  "user_id": {
+    "type": "string",
+    "description": "Identifier of the user whose task to delete",
+    "required": true
+  },
+  "task_id": {
+    "type": "string",
+    "description": "Identifier of the task to delete",
+    "required": true
+  }
+}
+```
+
+**Returns**:
+```json
+{
+  "success": {
+    "type": "boolean",
+    "description": "Whether the operation was successful"
+  },
+  "message": {
+    "type": "string",
+    "description": "Human-readable message about the operation"
+  }
+}
+```
+
+**Example Request**:
+```json
+{
+  "user_id": "user123",
+  "task_id": "task456"
+}
+```
+
+**Example Response**:
+```json
+{
+  "success": true,
+  "message": "Task 'Buy groceries' deleted successfully"
+}
+```
+
+**Error Cases**:
+- Invalid user_id
+- Invalid task_id
+- Task not found
+
+## Tool: update_task
+**Description**: Updates the title and/or description of a task
+
+**Parameters**:
+```json
+{
+  "user_id": {
+    "type": "string",
+    "description": "Identifier of the user whose task to update",
+    "required": true
+  },
+  "task_id": {
+    "type": "string",
+    "description": "Identifier of the task to update",
+    "required": true
+  },
+  "title": {
+    "type": "string",
+    "description": "New title for the task",
+    "required": false,
+    "min_length": 1,
+    "max_length": 255
+  },
+  "description": {
+    "type": "string",
+    "description": "New description for the task",
+    "required": false,
+    "max_length": 1000
+  }
+}
+```
+
+**Returns**:
+```json
+{
+  "success": {
+    "type": "boolean",
+    "description": "Whether the operation was successful"
+  },
+  "message": {
+    "type": "string",
+    "description": "Human-readable message about the operation"
+  }
+}
+```
+
+**Example Request**:
+```json
+{
+  "user_id": "user123",
+  "task_id": "task456",
+  "title": "Buy organic groceries"
+}
+```
+
+**Example Response**:
+```json
+{
+  "success": true,
+  "message": "Task 'Buy organic groceries' updated successfully"
+}
+```
+
+**Error Cases**:
+- Invalid user_id
+- Invalid task_id
+- Task not found
+- No update parameters provided
+
+## Security Model
+- All tools require a `user_id` parameter for security
+- Tools only operate on resources belonging to the specified user
+- No cross-user access is possible
+- Input validation on all parameters
+
+## Error Handling
+- Standardized error responses with appropriate HTTP status codes
+- Detailed error messages for debugging
+- Proper logging of all errors for monitoring
+
+## Performance Considerations
+- Efficient database queries with proper indexing
+- Connection pooling for database operations
+- Caching for frequently accessed data
+- Asynchronous operations where appropriate

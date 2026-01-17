@@ -1,0 +1,27 @@
+{
+  "name": "ai-todo-chatbot-frontend",
+  "version": "1.0.0",
+  "description": "Frontend for the AI-Powered Todo Chatbot using OpenAI ChatKit",
+  "main": "index.js",
+  "scripts": {
+    "dev": "npx serve .",
+    "start": "npx serve -s .",
+    "build": "echo 'No build step required for this simple frontend'",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [
+    "todo",
+    "chatbot",
+    "ai",
+    "openai",
+    "chatkit"
+  ],
+  "author": "Todo Chatbot Team",
+  "license": "MIT",
+  "dependencies": {
+    "@openai/chatkit": "^1.5.0"
+  },
+  "devDependencies": {
+    "serve": "^14.2.1"
+  }
+}

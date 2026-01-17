@@ -1,0 +1,1 @@
+backend_env\Scripts\activate && cd backend && uvicorn working_main:app --reload
