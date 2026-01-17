@@ -128,10 +128,10 @@ The auto-generated .env file will contain:
 
 ```env
 # Database Configuration
-DATABASE_URL="postgresql://neondb_owner:npg_0alQBkFdt7oj@ep-restless-water-ah1bdemn-pooler.c-3.us-east-1.aws.neon.tech/neondb?sslmode=require&channel_binding=require"
+DATABASE_URL="your-database-url-here"
 
 # AI Service Configuration
-OPENAI_API_KEY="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"
+OPENAI_API_KEY="your-openai-api-key-here"
 
 # Authentication Configuration
 BETTER_AUTH_URL="https://your-app.better-auth.com"
